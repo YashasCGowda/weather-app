@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Bangalore Areas Weather – WeatherIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="margin:1.2rem 0 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem">
+    <div>
+      <h1 style="font-size:1.9rem;font-weight:900;letter-spacing:-.5px">🏙️ Bangalore — All Areas</h1>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">
+        Click any area to get real-time weather, forecast & AI recommendations
+      </p>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <a href="/compare?preset=bangalore" class="btn btn-accent">⚖️ Compare Areas</a>
+      <a href="/" class="btn btn-outline">← Home</a>
+    </div>
+  </div>
+
+  <div class="grid4">
+    {% for area in bangalore_areas %}
+    <a href="/bangalore/{{ area | urlencode }}"
+       style="text-decoration:none">
+      <div class="card" style="display:flex;align-items:center;gap:.8rem;
+                               cursor:pointer;transition:all .2s;padding:1rem"
+           onmouseover="this.style.borderColor='rgba(56,189,248,.4)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.35)'"
+           onmouseout="this.style.borderColor='var(--border)';this.style.transform='';this.style.boxShadow=''">
+        <span style="font-size:1.5rem">📍</span>
+        <div>
+          <div style="font-weight:700;font-size:.88rem">{{ area }}</div>
+          <div style="font-size:.7rem;color:var(--muted)">Bangalore, Karnataka</div>
+        </div>
+        <span style="margin-left:auto;color:var(--accent);font-size:.75rem">→</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div style="text-align:center;margin-top:2rem">
+    <a href="/weather?city=Bangalore" class="btn btn-primary">📊 Bangalore City Overall Weather</a>
+  </div>
+</div>
+{% endblock %}

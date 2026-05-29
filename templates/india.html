@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}All India Cities Weather – WeatherIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="margin:1.2rem 0 1.5rem">
+    <h1 style="font-size:1.9rem;font-weight:900;letter-spacing:-.5px">🇮🇳 All India Cities</h1>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">Click any city to get real-time weather</p>
+  </div>
+
+  {% for state, cities in india_states.items() %}
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-title">{{ state }}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+      {% for city in cities %}
+      <a href="/weather?city={{ city }}" class="chip chip-gray" style="font-size:.82rem;padding:.32rem .85rem">
+        🌆 {{ city }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

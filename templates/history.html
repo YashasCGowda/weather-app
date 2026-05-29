@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Search History – WeatherIQ{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin:1.2rem 0 1.5rem;flex-wrap:wrap;gap:.8rem">
+    <div>
+      <h1 style="font-size:1.9rem;font-weight:900;letter-spacing:-.5px">🕓 Search History</h1>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:.2rem">Your recent weather searches</p>
+    </div>
+    {% if history %}
+    <form method="POST" action="/history/clear" onsubmit="return confirm('Clear all history?')">
+      <button type="submit" class="btn btn-danger">🗑️ Clear All</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if stats %}
+  <div class="grid3" style="margin-bottom:1.5rem">
+    <div class="card" style="text-align:center">
+      <div style="font-size:2rem">🔍</div>
+      <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:.3rem 0">Total Searches</div>
+      <div style="font-size:1.6rem;font-weight:900;color:var(--accent)">{{ stats.total_searches }}</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2rem">🏆</div>
+      <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:.3rem 0">Most Searched</div>
+      <div style="font-size:1.1rem;font-weight:900;color:var(--accent)">{{ stats.top_city.city if stats.top_city else '–' }}</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2rem">⭐</div>
+      <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:.3rem 0">Favorites Saved</div>
+      <div style="font-size:1.6rem;font-weight:900;color:var(--accent)">{{ stats.favorites }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if history %}
+  <div class="card">
+    <div class="card-title">📋 Recent Searches</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:.83rem">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border)">
+            {% for col in ['#','City','Country','Temp','Condition','Time'] %}
+            <th style="padding:.55rem .8rem;text-align:left;color:var(--muted);
+                       font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+          <tr style="border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer"
+              onclick="window.location='/weather?city={{ h.city }}'"
+              onmouseover="this.style.background='var(--surf2)'"
+              onmouseout="this.style.background=''">
+            <td style="padding:.55rem .8rem;color:var(--muted);font-size:.72rem">{{ loop.index }}</td>
+            <td style="padding:.55rem .8rem">
+              <a href="/weather?city={{ h.city }}"
+                 style="color:var(--accent);font-weight:700">{{ h.city }}</a>
+            </td>
+            <td style="padding:.55rem .8rem;color:var(--muted)">{{ h.country }}</td>
+            <td style="padding:.55rem .8rem;font-weight:700">{{ h.temp }}°C</td>
+            <td style="padding:.55rem .8rem;color:var(--muted)">{{ h.description }}</td>
+            <td style="padding:.55rem .8rem;color:var(--muted);font-family:'DM Mono',monospace;font-size:.72rem">{{ h.searched_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center;padding:3rem">
+    <div style="font-size:3rem;margin-bottom:.8rem">🔍</div>
+    <div style="font-weight:700;margin-bottom:.4rem">No searches yet</div>
+    <div style="color:var(--muted);font-size:.85rem;margin-bottom:1.2rem">Search for any city to see history here</div>
+    <a href="/" class="btn btn-primary">← Search a City</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

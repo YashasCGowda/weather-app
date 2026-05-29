@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{% block title %}WeatherIQ{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--surf:#0e1118;--surf2:#141824;--surf3:#1a2030;
+  --border:#1e2840;--accent:#38bdf8;--accent2:#818cf8;
+  --green:#22c55e;--red:#f87171;--yellow:#fbbf24;--orange:#fb923c;
+  --text:#e2e8f0;--muted:#5a6a8a;--radius:.9rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif}
+a{text-decoration:none;color:inherit}
+
+/* ── Nav ── */
+nav{background:rgba(7,9,15,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);padding:.75rem 1.5rem;
+    display:flex;align-items:center;gap:.8rem;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.logo{font-size:1.15rem;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:.35rem;white-space:nowrap}
+.nav-search{display:flex;gap:.4rem;flex:1;max-width:320px}
+.nav-search input{flex:1;background:var(--surf2);border:1px solid var(--border);color:var(--text);
+  padding:.42rem .9rem;border-radius:9999px;font-size:.82rem;outline:none;
+  font-family:'Outfit',sans-serif;transition:border-color .2s;min-width:0}
+.nav-search input:focus{border-color:var(--accent)}
+.nav-search button{background:var(--accent);color:#000;border:none;padding:.42rem 1rem;
+  border-radius:9999px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  font-family:'Outfit',sans-serif;transition:opacity .2s}
+.nav-search button:hover{opacity:.85}
+.nav-links{display:flex;gap:.2rem;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);padding:.38rem .85rem;border-radius:9999px;
+  font-size:.8rem;transition:all .18s;border:1px solid transparent;white-space:nowrap}
+.nav-links a:hover{background:var(--surf2);border-color:var(--border);color:var(--text)}
+.nav-links a.active{background:var(--surf2);border-color:var(--border);color:var(--text)}
+
+/* ── Layout ── */
+.container{max-width:1200px;margin:0 auto;padding:1.5rem 1rem}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
+.card-title{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;
+            letter-spacing:.1em;margin-bottom:1rem;display:flex;align-items:center;gap:.4rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+     padding:.55rem 1.25rem;border-radius:.55rem;font-size:.85rem;font-weight:700;
+     cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;
+     border:none;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{opacity:.85;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,.06)}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn-danger:hover{background:rgba(248,113,113,.08)}
+.btn-accent{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);color:var(--accent)}
+.btn-accent:hover{background:rgba(56,189,248,.18);border-color:var(--accent)}
+
+/* ── Tags / Chips ── */
+.chip{display:inline-block;padding:.22rem .65rem;border-radius:9999px;font-size:.72rem;font-weight:600;
+      cursor:pointer;transition:all .18s;text-decoration:none}
+.chip-blue{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);color:var(--accent)}
+.chip-blue:hover{background:rgba(56,189,248,.18);border-color:var(--accent)}
+.chip-gray{background:var(--surf2);border:1px solid var(--border);color:var(--text)}
+.chip-gray:hover{border-color:var(--accent);color:var(--accent)}
+.chip-gold{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:var(--yellow)}
+.chip-gold:hover{background:rgba(251,191,36,.15)}
+
+/* ── Alert ── */
+.alert{padding:.8rem 1rem;border-radius:.6rem;font-size:.83rem;border:1px solid;
+       margin-bottom:.8rem;display:flex;align-items:flex-start;gap:.5rem}
+.alert-warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.25);color:var(--yellow)}
+.alert-danger{background:rgba(248,113,113,.07);border-color:rgba(248,113,113,.25);color:var(--red)}
+.alert-info{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.25);color:var(--accent)}
+.alert-green{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.25);color:var(--green)}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surf2);
+       border:1px solid var(--border);padding:.65rem 1.1rem;border-radius:.6rem;
+       font-size:.82rem;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;
+       box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#toast.show{opacity:1}
+
+/* ── Loading spinner ── */
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);
+         border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}
+  nav{padding:.6rem .9rem;gap:.5rem}
+  .nav-search{max-width:200px}
+}
+@media(max-width:480px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="/">🌤️ WeatherIQ</a>
+
+  <form class="nav-search" action="/weather" method="GET">
+    <input name="city" placeholder="Search any city..." autocomplete="off" required/>
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="nav-links">
+    <a href="/" class="{{ 'active' if request.path == '/' }}">🏠 Home</a>
+    <a href="/detect-location">📍 My Location</a>
+    <a href="/bangalore" class="{{ 'active' if '/bangalore' in request.path }}">🏙️ Bangalore</a>
+    <a href="/india" class="{{ 'active' if '/india' in request.path }}">🇮🇳 All India</a>
+    <a href="/compare" class="{{ 'active' if '/compare' in request.path }}">⚖️ Compare</a>
+    <a href="/history" class="{{ 'active' if '/history' in request.path }}">🕓 History</a>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<div id="toast"></div>
+
+<script>
+function toast(msg, dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+async function toggleFav(city,country){
+  const res=await fetch('/api/favorite',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({city,country})});
+  const d=await res.json();
+  const btn=document.getElementById('fav-btn');
+  if(d.status==='added'){
+    btn.textContent='⭐ Favorited';btn.style.color='#fbbf24';
+    toast('⭐ Added to favorites!');
+  } else {
+    btn.textContent='☆ Favorite';btn.style.color='';
+    toast('Removed from favorites');
+  }
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}{{ city }} Weather – WeatherIQ{% endblock %}
+{% block content %}
+<div class="container">
+
+{% if error %}
+<div style="margin-top:2rem;text-align:center;padding:3rem 1rem">
+  <div style="font-size:3rem;margin-bottom:1rem">😕</div>
+  <div style="font-size:1.2rem;font-weight:700;color:var(--red);margin-bottom:.5rem">{{ error }}</div>
+  <div style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem">
+    Try a simpler city name like "Bangalore", "Mumbai", "Delhi"
+  </div>
+  <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+    <a href="/" class="btn btn-primary">← Back Home</a>
+    <a href="/bangalore" class="btn btn-accent">🏙️ Bangalore Areas</a>
+    <a href="/india" class="btn btn-outline">🇮🇳 All India Cities</a>
+  </div>
+</div>
+
+{% else %}
+
+<!-- Alerts -->
+{% if recommendations and recommendations.alerts %}
+{% for alert in recommendations.alerts %}
+<div class="alert alert-danger" style="margin-top:1rem">⚠️ {{ alert }}</div>
+{% endfor %}
+{% endif %}
+
+<!-- Hero -->
+<div class="card" style="margin-top:1.2rem;overflow:hidden;position:relative;
+     background:linear-gradient(135deg,var(--surf) 0%,rgba(56,189,248,.04) 100%)">
+  <div style="position:absolute;right:-20px;top:-20px;font-size:10rem;opacity:.05;
+              pointer-events:none;line-height:1">{{ emoji }}</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
+    <div>
+      <div style="font-size:.72rem;color:var(--muted);margin-bottom:.3rem;
+                  display:flex;align-items:center;gap:.5rem">
+        📍 {{ city }}, {{ country }}
+        <span style="background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2);
+                     padding:.05rem .45rem;border-radius:9999px;font-size:.65rem;font-weight:700">
+          ● LIVE
+        </span>
+      </div>
+      <h1 style="font-size:2rem;font-weight:900;letter-spacing:-.5px">{{ city }}</h1>
+      {% if recommendations %}
+      <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">{{ recommendations.overall }}</p>
+      {% endif %}
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:5rem;font-weight:900;color:var(--accent);line-height:1">{{ temp }}°C</div>
+      <div style="color:var(--muted);font-size:.82rem;margin-top:.2rem">Feels like {{ feels }}°C</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:.7rem;margin-top:.9rem;flex-wrap:wrap">
+    <span style="font-size:1.8rem">{{ emoji }}</span>
+    <span style="font-size:1rem;font-weight:600">{{ desc }}</span>
+    <div style="margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap">
+      <button onclick="toggleFav('{{ city }}','{{ country }}')" id="fav-btn"
+              class="btn btn-outline" style="font-size:.78rem;padding:.3rem .85rem;
+              color:{{ '#fbbf24' if is_favorite else '' }}">
+        {{ '⭐ Favorited' if is_favorite else '☆ Favorite' }}
+      </button>
+      <a href="/compare?preset={{ city }}" class="btn btn-outline" style="font-size:.78rem;padding:.3rem .85rem">⚖️ Compare</a>
+      <a href="/" class="btn btn-outline" style="font-size:.78rem;padding:.3rem .85rem">← Home</a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="grid4" style="margin-top:.9rem">
+  {% for icon, lbl, val in [
+    ('💧','Humidity', humidity|string + '%'),
+    ('🌬️','Wind', wind_spd|string + ' km/h ' + wind_dir),
+    ('🌡️','Pressure', pressure|string + ' hPa'),
+    ('👁️','Visibility', visibility),
+  ] %}
+  <div class="card" style="text-align:center;padding:1rem">
+    <div style="font-size:1.6rem">{{ icon }}</div>
+    <div style="font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:.25rem 0">{{ lbl }}</div>
+    <div style="font-size:.9rem;font-weight:700">{{ val }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="grid4" style="margin-top:.7rem">
+  {% for icon, lbl, val in [
+    ('🌅','Sunrise', sunrise),
+    ('🌇','Sunset', sunset),
+    ('💨','Wind Scale', wind_label),
+    ('☀️','UV Index', uv_index|string),
+  ] %}
+  <div class="card" style="text-align:center;padding:1rem">
+    <div style="font-size:1.6rem">{{ icon }}</div>
+    <div style="font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:.25rem 0">{{ lbl }}</div>
+    <div style="font-size:.9rem;font-weight:700">{{ val }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Forecast + AQI -->
+<div class="grid2" style="margin-top:.9rem">
+
+  <div class="card">
+    <div class="card-title">📅 7-Day Forecast</div>
+    {% for day in forecast_daily %}
+    <div style="display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;
+                background:var(--surf2);border-radius:.5rem;border:1px solid var(--border);
+                margin-bottom:.4rem">
+      <span style="font-size:.8rem;font-weight:600;min-width:88px">{{ day.date }}</span>
+      <span style="font-size:1.1rem">{{ day.emoji }}</span>
+      <span style="font-size:.73rem;color:var(--muted);flex:1">{{ day.description }}</span>
+      <span style="font-size:.7rem;color:var(--accent);min-width:38px">🌧️{{ day.rain_prob }}%</span>
+      <span style="font-size:.82rem;font-weight:700;min-width:68px;text-align:right">
+        {{ day.temp_max }}° / <span style="color:var(--muted)">{{ day.temp_min }}°</span>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:.9rem">
+    {% if aqi %}
+    <div class="card">
+      <div class="card-title">🌫️ Air Quality Index</div>
+      <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:.8rem">
+        <div style="width:56px;height:56px;border-radius:50%;flex-shrink:0;
+                    background:{{ aqi_color }}18;border:3px solid {{ aqi_color }};
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1.3rem;font-weight:900;color:{{ aqi_color }}">{{ aqi }}</div>
+        <div>
+          <div style="font-weight:700">{{ aqi_label }}</div>
+          <div style="font-size:.7rem;color:var(--muted)">European AQI Scale (1–5)</div>
+        </div>
+      </div>
+      <div class="grid2" style="gap:.4rem">
+        {% for lbl, val in [('PM2.5',aqi_pm25),('PM10',aqi_pm10),('O₃',aqi_o3),('NO₂',aqi_no2)] %}
+        <div style="background:var(--surf2);padding:.4rem .6rem;border-radius:.4rem;
+                    display:flex;justify-content:space-between;font-size:.72rem;border:1px solid var(--border)">
+          <span style="color:var(--muted)">{{ lbl }}</span>
+          <span style="font-family:'DM Mono',monospace">{{ "%.1f"|format(val) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if trend %}
+    <div class="card">
+      <div class="card-title">📈 ML Temperature Trend</div>
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem">
+        <span style="font-size:1.8rem">{{ trend.icon }}</span>
+        <div>
+          <div style="font-weight:700;font-size:.88rem">{{ trend.narrative }}</div>
+          <div style="font-size:.7rem;color:var(--muted)">{{ trend.min_temp }}°–{{ trend.max_temp }}° · Avg {{ trend.mean_temp }}°C</div>
+        </div>
+      </div>
+      {% for a in trend.anomalies %}
+      <div class="alert alert-warn" style="font-size:.72rem;padding:.4rem .65rem">
+        ⚠️ {{ a.day }}: {{ a.type }} ({{ a.temp }}°C)
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Hourly -->
+{% if forecast_hourly %}
+<div class="card" style="margin-top:.9rem">
+  <div class="card-title">⏱️ Hourly Forecast — Next 24 Hours</div>
+  <div style="display:flex;gap:.55rem;overflow-x:auto;padding-bottom:.4rem">
+    {% for h in forecast_hourly %}
+    <div style="flex-shrink:0;text-align:center;background:var(--surf2);border:1px solid var(--border);
+                border-radius:.7rem;padding:.7rem .55rem;min-width:65px">
+      <div style="font-size:.62rem;color:var(--muted)">{{ h.time }}</div>
+      <div style="font-size:1.3rem;margin:.2rem 0">{{ h.emoji }}</div>
+      <div style="font-weight:700;font-size:.88rem">{{ h.temp }}°</div>
+      <div style="font-size:.6rem;color:var(--accent)">🌧️{{ h.rain_prob }}%</div>
+      <div style="font-size:.6rem;color:var(--muted)">💨{{ h.wind_speed }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- AI Recommendations -->
+{% if recommendations %}
+<div class="card" style="margin-top:.9rem">
+  <div class="card-title">🤖 AI Smart Recommendations</div>
+  <div class="grid3">
+    {% for section, icon, items in [
+      ('clothing',   '👔 Clothing',    recommendations.clothing),
+      ('activity',   '🏃 Activity',    recommendations.activity),
+      ('health',     '💊 Health',      recommendations.health),
+      ('travel',     '🚗 Travel',      recommendations.travel),
+      ('agriculture','🌾 Agriculture', recommendations.agriculture),
+      ('fitness',    '🏋️ Fitness',    recommendations.fitness),
+    ] %}
+    <div style="background:var(--surf2);border:1px solid var(--border);border-radius:.7rem;padding:.85rem">
+      <div style="font-weight:700;font-size:.8rem;margin-bottom:.55rem">{{ icon }}</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.32rem">
+        {% for tip in items %}
+        <li style="font-size:.73rem;line-height:1.5;color:var(--text)">{{ tip }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Charts -->
+{% if forecast_daily %}
+<div class="grid2" style="margin-top:.9rem">
+  <div class="card">
+    <div class="card-title">📊 Temperature Trend (7 Days)</div>
+    <canvas id="tempChart" height="190"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">🌧️ Rain Probability (7 Days)</div>
+    <canvas id="rainChart" height="190"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<!-- Other cities -->
+<div class="card" style="margin-top:.9rem">
+  <div class="card-title">🏙️ Check Other Cities</div>
+  <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+    {% set others = ['Bangalore','Mumbai','Delhi','Chennai','Hyderabad','Kolkata','Pune',
+      'Whitefield','Electronic City','Koramangala','Indiranagar','Marathahalli','HSR Layout',
+      'Mysore','Mangalore','Kochi','Ahmedabad','Jaipur','Lucknow','Chandigarh'] %}
+    {% for c in others %}{% if c.lower() != city.lower() %}
+    <a href="/weather?city={{ c }}" class="chip chip-gray">{{ c }}</a>
+    {% endif %}{% endfor %}
+  </div>
+</div>
+
+{% endif %}
+</div>
+
+{% if not error and forecast_daily %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const labels   = {{ forecast_daily|map(attribute='date')|list|tojson }};
+const maxTemps = {{ forecast_daily|map(attribute='temp_max')|list|tojson }};
+const minTemps = {{ forecast_daily|map(attribute='temp_min')|list|tojson }};
+const rains    = {{ forecast_daily|map(attribute='rain_prob')|list|tojson }};
+const base={responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Outfit',size:11}}}},
+  scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a6a8a',font:{family:'Outfit',size:10}}},
+          y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a6a8a',font:{family:'Outfit',size:10}}}}};
+new Chart(document.getElementById('tempChart'),{type:'line',
+  data:{labels,datasets:[
+    {label:'Max °C',data:maxTemps,borderColor:'#f97316',backgroundColor:'rgba(249,115,22,.1)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#f97316'},
+    {label:'Min °C',data:minTemps,borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.08)',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#38bdf8'},
+  ]},options:base});
+new Chart(document.getElementById('rainChart'),{type:'bar',
+  data:{labels,datasets:[{label:'Rain %',data:rains,
+    backgroundColor:'rgba(99,102,241,.5)',borderColor:'#6366f1',borderWidth:2,borderRadius:5}]},
+  options:{...base,scales:{...base.scales,y:{...base.scales.y,max:100}}}});
+</script>
+{% endif %}
+{% endblock %}

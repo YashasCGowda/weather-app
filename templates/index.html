@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}WeatherIQ – India Weather Intelligence{% endblock %}
+{% block content %}
+
+<div style="min-height:90vh;padding:2rem 1rem 3rem">
+
+  <!-- ── Hero ── -->
+  <div style="text-align:center;max-width:640px;margin:0 auto 2.5rem;position:relative">
+    <div style="position:absolute;inset:-60px;background:radial-gradient(ellipse at 50% 40%,rgba(56,189,248,.07),transparent 70%);pointer-events:none"></div>
+    <div style="font-size:4.5rem;line-height:1;margin-bottom:.8rem;animation:float 3s ease-in-out infinite;display:inline-block">🌤️</div>
+    <h1 style="font-size:2.8rem;font-weight:900;letter-spacing:-1.5px;margin-bottom:.5rem;line-height:1.1">
+      Weather <span style="color:var(--accent)">Intelligence</span><br>System
+    </h1>
+    <p style="color:var(--muted);font-size:.92rem;line-height:1.65;margin-bottom:1.8rem">
+      Real-time weather · AI recommendations · 7-day forecast · All India cities · All Bangalore areas<br>
+      <span style="color:var(--green);font-size:.8rem">✅ No API key needed &nbsp;·&nbsp; 100% Free &nbsp;·&nbsp; Works instantly</span>
+    </p>
+
+    <!-- Search -->
+    <form action="/weather" method="GET"
+          style="display:flex;gap:.5rem;max-width:500px;margin:0 auto 1rem">
+      <input name="city" placeholder="Type any city, area or town..."
+             required autocomplete="off"
+             style="flex:1;background:var(--surf2);border:1.5px solid var(--border);
+                    color:var(--text);padding:.85rem 1.2rem;border-radius:.75rem;
+                    font-size:.95rem;outline:none;font-family:'Outfit',sans-serif;
+                    transition:border-color .2s"
+             onfocus="this.style.borderColor='var(--accent)'"
+             onblur="this.style.borderColor='var(--border)'"/>
+      <button type="submit" class="btn btn-primary"
+              style="padding:.85rem 1.6rem;font-size:.95rem;border-radius:.75rem">
+        🔍 Search
+      </button>
+    </form>
+
+    <!-- Action buttons — ALL WITH PROPER href -->
+    <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <a href="/detect-location" class="btn btn-outline">📍 Use My Location</a>
+      <a href="/bangalore" class="btn btn-accent">🏙️ All Bangalore Areas</a>
+      <a href="/india" class="btn btn-outline">🇮🇳 All India Cities</a>
+      <a href="/compare" class="btn btn-outline">⚖️ Compare Cities</a>
+    </div>
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto">
+
+    <!-- ── Feature Cards — ALL CLICKABLE with href ── -->
+    <div class="grid4" style="margin-bottom:2rem">
+
+      <a href="/weather?city=Bangalore" style="text-decoration:none">
+        <div class="card" style="text-align:center;cursor:pointer;transition:all .22s;height:100%"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='rgba(56,189,248,.4)';this.style.boxShadow='0 16px 32px rgba(0,0,0,.4)'"
+             onmouseout="this.style.transform='';this.style.borderColor='var(--border)';this.style.boxShadow=''">
+          <div style="font-size:2.2rem;margin-bottom:.6rem">🌡️</div>
+          <div style="font-weight:800;font-size:.95rem;margin-bottom:.4rem">Real-time Weather</div>
+          <div style="font-size:.75rem;color:var(--muted);line-height:1.5">Temp, humidity, wind, pressure & more</div>
+          <div style="margin-top:.8rem;font-size:.72rem;color:var(--accent)">Click to try →</div>
+        </div>
+      </a>
+
+      <a href="/weather?city=Mumbai" style="text-decoration:none">
+        <div class="card" style="text-align:center;cursor:pointer;transition:all .22s;height:100%"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='rgba(56,189,248,.4)';this.style.boxShadow='0 16px 32px rgba(0,0,0,.4)'"
+             onmouseout="this.style.transform='';this.style.borderColor='var(--border)';this.style.boxShadow=''">
+          <div style="font-size:2.2rem;margin-bottom:.6rem">📅</div>
+          <div style="font-weight:800;font-size:.95rem;margin-bottom:.4rem">7-Day Forecast</div>
+          <div style="font-size:.75rem;color:var(--muted);line-height:1.5">Daily & hourly predictions with rain %</div>
+          <div style="margin-top:.8rem;font-size:.72rem;color:var(--accent)">Click to try →</div>
+        </div>
+      </a>
+
+      <a href="/weather?city=Delhi" style="text-decoration:none">
+        <div class="card" style="text-align:center;cursor:pointer;transition:all .22s;height:100%"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='rgba(56,189,248,.4)';this.style.boxShadow='0 16px 32px rgba(0,0,0,.4)'"
+             onmouseout="this.style.transform='';this.style.borderColor='var(--border)';this.style.boxShadow=''">
+          <div style="font-size:2.2rem;margin-bottom:.6rem">🤖</div>
+          <div style="font-weight:800;font-size:.95rem;margin-bottom:.4rem">AI Recommendations</div>
+          <div style="font-size:.75rem;color:var(--muted);line-height:1.5">Smart clothing, activity & health suggestions</div>
+          <div style="margin-top:.8rem;font-size:.72rem;color:var(--accent)">Click to try →</div>
+        </div>
+      </a>
+
+      <a href="/compare" style="text-decoration:none">
+        <div class="card" style="text-align:center;cursor:pointer;transition:all .22s;height:100%"
+             onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='rgba(56,189,248,.4)';this.style.boxShadow='0 16px 32px rgba(0,0,0,.4)'"
+             onmouseout="this.style.transform='';this.style.borderColor='var(--border)';this.style.boxShadow=''">
+          <div style="font-size:2.2rem;margin-bottom:.6rem">🌍</div>
+          <div style="font-weight:800;font-size:.95rem;margin-bottom:.4rem">City Comparison</div>
+          <div style="font-size:.75rem;color:var(--muted);line-height:1.5">Compare weather across multiple cities</div>
+          <div style="margin-top:.8rem;font-size:.72rem;color:var(--accent)">Click to try →</div>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- ── Bangalore Quick Access ── -->
+    <div class="card" style="margin-bottom:1.5rem;border-color:rgba(56,189,248,.15)">
+      <div class="card-title" style="color:var(--accent);justify-content:space-between">
+        🏙️ Bangalore Areas — Click Any Area to Check Weather
+        <a href="/bangalore" class="btn btn-accent" style="font-size:.72rem;padding:.25rem .7rem">View All 48 →</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        {% set blr_quick = [
+          'Whitefield','Electronic City','Koramangala','Indiranagar',
+          'Marathahalli','HSR Layout','BTM Layout','Jayanagar',
+          'Hebbal','JP Nagar','Yelahanka','Malleshwaram',
+          'MG Road','Bellandur','Sarjapur','Bannerghatta',
+          'Rajajinagar','Basavanagudi','Sadashivanagar','Peenya'
+        ] %}
+        {% for area in blr_quick %}
+        <a href="/bangalore/{{ area | urlencode }}" class="chip chip-blue">📍 {{ area }}</a>
+        {% endfor %}
+        <a href="/bangalore" class="chip" style="background:rgba(56,189,248,.05);border:1px dashed rgba(56,189,248,.3);color:var(--accent)">+28 more →</a>
+      </div>
+    </div>
+
+    <!-- ── India States ── -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-title" style="justify-content:space-between">
+        🇮🇳 India — Browse by State
+        <a href="/india" class="btn btn-outline" style="font-size:.72rem;padding:.25rem .7rem">View All Cities →</a>
+      </div>
+      <div class="grid3" style="gap:.7rem">
+        {% for state, cities in india_states.items() %}
+        <div style="background:var(--surf2);border:1px solid var(--border);border-radius:.65rem;padding:.8rem">
+          <div style="font-weight:700;font-size:.72rem;color:var(--muted);text-transform:uppercase;
+                      letter-spacing:.06em;margin-bottom:.5rem">{{ state }}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:.3rem">
+            {% for city in cities[:6] %}
+            <a href="/weather?city={{ city }}" class="chip chip-gray">{{ city }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ── Favorites + Recent ── -->
+    {% if favorites or history %}
+    <div class="grid2">
+      {% if favorites %}
+      <div class="card">
+        <div class="card-title">⭐ Favorite Cities</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+          {% for f in favorites %}
+          <a href="/weather?city={{ f.city }}" class="chip chip-gold">⭐ {{ f.city }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if history %}
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+          🕓 Recent Searches
+          <a href="/history" style="color:var(--accent);font-size:.72rem">View All →</a>
+        </div>
+        {% for h in history %}
+        <a href="/weather?city={{ h.city }}"
+           style="display:flex;justify-content:space-between;align-items:center;
+                  padding:.45rem .65rem;border-radius:.45rem;border:1px solid transparent;
+                  transition:all .15s;margin-bottom:.35rem"
+           onmouseover="this.style.background='var(--surf2)';this.style.borderColor='var(--border)'"
+           onmouseout="this.style.background='';this.style.borderColor='transparent'">
+          <span style="font-size:.82rem;font-weight:500">{{ h.city }}, {{ h.country }}</span>
+          <span style="font-size:.72rem;color:var(--muted)">{{ h.temp }}°C · {{ h.description }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<style>
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+</style>
+{% endblock %}
